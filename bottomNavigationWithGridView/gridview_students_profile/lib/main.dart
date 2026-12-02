@@ -26,7 +26,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<String> name = {
+  final List<String> name = [
     "Ubaid GUL",
     "Ali Raza",
     "Bakhti Ali",
@@ -37,8 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
     "Bilal",
     "Asad",
     "Shahbaz",
-  }.toList();
-  final List<int> rollno = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20}.toList();
+  ];
+  final List<int> rollno = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
