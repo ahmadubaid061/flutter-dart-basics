@@ -1,17 +1,48 @@
-# bubble_creation
+# Bubbles Basic (Flutter)
 
-A new Flutter project.
+A minimal Flutter app that shows bubbles floating upward over a gradient background, using only built-in Flutter animation widgets (no packages).
 
-## Getting Started
+## What it demonstrates
 
-This project is a starting point for a Flutter application.
+- `AnimationController` driving a repeating animation
+- `AnimatedBuilder` rebuilding widgets on every frame
+- Positioning many widgets with `Stack` and `Positioned`
+- Random sizes, speeds, and positions with `Random`
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Install dependencies
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+   ```bash
+   flutter pub get
+   ```
+
+2. Run the app
+
+   ```bash
+   flutter run -d chrome
+   ```
+
+## Key parts
+
+| Part | What it does |
+|---|---|
+| `AnimationController` | Counts 0.0 to 1.0 repeatedly (the animation clock) |
+| `AnimatedBuilder` | Rebuilds the bubbles on every tick |
+| `Bubble` class | Stores size, speed, position, and offset of one bubble |
+| `Stack` + `Positioned` | Places each bubble at an exact spot |
+| `LayoutBuilder` | Provides screen width and height |
+
+## Project structure
+
+```
+lib/
+└── main.dart   # App entry point and bubble animation
+```
+
+## Things to try
+
+- Change the number of bubbles (`List.generate(20, ...)`)
+- Change the duration to make bubbles faster or slower
+- Change the bubble color or border
+- Remove the `sway` line to make bubbles rise in straight lines
