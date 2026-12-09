@@ -1,17 +1,52 @@
-# shimmer_effect
+# Shimmer Effect Basic (Flutter)
 
-A new Flutter project.
+A minimal Flutter app that shows a shimmer loading placeholder for 3 seconds, then reveals the real content, using the `shimmer` package.
 
-## Getting Started
+## What it demonstrates
 
-This project is a starting point for a Flutter application.
+- Animated skeleton placeholder while content loads
+- Switching between loading and loaded states with `setState`
+- Simulating a network delay with `Future.delayed`
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Add the package
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+   ```bash
+   flutter pub add shimmer
+   ```
+
+2. Install dependencies
+
+   ```bash
+   flutter pub get
+   ```
+
+3. Run the app
+
+   ```bash
+   flutter run -d chrome
+   ```
+
+## Key options (`Shimmer.fromColors`)
+
+| Option | What it does |
+|---|---|
+| `baseColor` | The resting gray of the placeholder |
+| `highlightColor` | The lighter band that sweeps across |
+| `period` | How long one sweep takes (default 1500 ms) |
+| `child` | The placeholder shapes the shimmer paints over |
+
+## Project structure
+
+```
+lib/
+└── main.dart   # App entry point and shimmer demo
+```
+
+## Things to try
+
+- Change the colors of `baseColor` and `highlightColor`
+- Set `period: const Duration(milliseconds: 500)` for a faster sweep
+- Add more placeholder bars or circles
+- Press the refresh button to replay the loading state
