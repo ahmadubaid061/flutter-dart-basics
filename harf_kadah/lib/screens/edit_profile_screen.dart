@@ -15,7 +15,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_loaded) {
-      // Current name sent from the Profile screen
       final name = ModalRoute.of(context)?.settings.arguments;
       if (name is String) _controller.text = name;
       _loaded = true;
