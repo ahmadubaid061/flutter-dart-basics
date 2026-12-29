@@ -73,7 +73,7 @@ class ProfileCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { 
     return Card(
       elevation: 5,
       child: Padding(
