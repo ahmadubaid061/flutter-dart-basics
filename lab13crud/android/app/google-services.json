@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "206420135349",
+    "project_id": "lab13crud",
+    "storage_bucket": "lab13crud.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:206420135349:android:41b218a08ef358980b9dfc",
+        "android_client_info": {
+          "package_name": "com.example.lab13crud"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-ZCVoLSxhyppOuRqhur03mI5ZIXHDh-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
