@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "743261727556",
+    "project_id": "case-eventhub",
+    "storage_bucket": "case-eventhub.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:743261727556:android:3ff90a9cfb8e9d4d088511",
+        "android_client_info": {
+          "package_name": "com.example.case_event_hub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBavd9oUpkXXVwOmzUpdLShV56OpmMd3fU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

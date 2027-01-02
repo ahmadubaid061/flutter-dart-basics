@@ -1,39 +1,92 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/auth_service.dart';
-import 'auth_screen.dart';
+import '../theme/app_theme.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final User? user;
+  final VoidCallback onMainAction;
+
+  const HomeScreen(
+      {super.key, required this.user, required this.onMainAction});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('CASE EventHub')),
-      body: Center(
-        child: StreamBuilder<User?>(
-          stream: FirebaseAuth.instance.authStateChanges(),
-          builder: (context, snapshot) {
-            final user = snapshot.data;
-            if (user == null) {
-              return FilledButton(
-                onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const AuthScreen())),
-                child: const Text('Login / Sign Up'),
-              );
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Logged in as ${user.email}'),
-                TextButton(
-                    onPressed: AuthService().logout,
-                    child: const Text('Logout')),
-              ],
-            );
-          },
-        ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _banner(),
+          const SizedBox(height: 20),
+          const Text(
+            'Why CASE EventHub?',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkGreen,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _info(Icons.event, 'Discover events',
+              'Find campus events in one place.'),
+          _info(Icons.touch_app, 'One-click registration',
+              'Enter your details once, then just tap Register.'),
+          _info(Icons.photo_library, 'Relive memories',
+              'See photos and videos from past events.'),
+        ],
+      ),
+    );
+  }
+
+  Widget _banner() {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.darkGreen,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.celebration, color: AppColors.orange, size: 44),
+          const SizedBox(height: 12),
+          const Text(
+            'Your campus events, one tap away',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppColors.lime,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            user == null
+                ? 'Login to view event details and register.'
+                : 'Welcome back! See what is coming up.',
+            style: const TextStyle(color: AppColors.mint),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.lime,
+              foregroundColor: AppColors.darkGreen,
+            ),
+            onPressed: onMainAction,
+            child: Text(user == null ? 'Login / Sign Up' : 'Browse Events'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _info(IconData icon, String title, String text) {
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: Icon(icon, color: AppColors.darkGreen),
+        title: Text(title),
+        subtitle: Text(text),
       ),
     );
   }

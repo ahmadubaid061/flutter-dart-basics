@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'screens/home_screen.dart';
-
+import 'screens/main_screen.dart';
 import 'firebase_options.dart';
 import 'theme/app_theme.dart';
 
@@ -22,7 +22,7 @@ class EventHubApp extends StatelessWidget {
       title: 'CASE EventHub',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
-     home: const HomeScreen(),
+      home: const MainScreen(),
     );
   }
 }
