@@ -17,12 +17,20 @@ class _AuthScreenState extends State<AuthScreen> {
   final _password = TextEditingController();
   final _rollNo = TextEditingController();
   final _department = TextEditingController();
+  final _phone = TextEditingController();
   bool _isSignUp = false;
   bool _loading = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _password, _rollNo, _department]) {
+    for (final c in [
+      _name,
+      _email,
+      _password,
+      _rollNo,
+      _department,
+      _phone
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -39,6 +47,7 @@ class _AuthScreenState extends State<AuthScreen> {
           password: _password.text,
           rollNo: _rollNo.text.trim(),
           department: _department.text.trim(),
+          phone: _phone.text.trim(),
         );
       } else {
         await AuthService().login(_email.text.trim(), _password.text);
@@ -83,6 +92,7 @@ class _AuthScreenState extends State<AuthScreen> {
             _field(_password, 'Password', hidden: true),
             if (_isSignUp) _field(_rollNo, 'Roll No'),
             if (_isSignUp) _field(_department, 'Department'),
+            if (_isSignUp) _field(_phone, 'Phone (WhatsApp)'),
             FilledButton(
               onPressed: _loading ? null : _submit,
               child: Text(_loading

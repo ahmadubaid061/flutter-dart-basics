@@ -18,12 +18,17 @@ class _MainScreenState extends State<MainScreen> {
   int _index = 0;
 
   void _select(int index, User? user) {
-    if (index != 0 && user == null) {
-      Navigator.push(context,
-          MaterialPageRoute(builder: (_) => const AuthScreen()));
+    // Only the Profile tab needs an account
+    if (index == 2 && user == null) {
+      _login();
       return;
     }
     setState(() => _index = index);
+  }
+
+  void _login() {
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => const AuthScreen()));
   }
 
   @override
@@ -32,11 +37,11 @@ class _MainScreenState extends State<MainScreen> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         final user = snapshot.data;
-        final index = user == null ? 0 : _index;
+        final index = user == null && _index == 2 ? 0 : _index;
 
         return Scaffold(
           body: switch (index) {
-            1 => EventsScreen(user: user!),
+            1 => EventsScreen(user: user),
             2 => ProfileScreen(
                 user: user!,
                 onLogout: () {
@@ -45,7 +50,9 @@ class _MainScreenState extends State<MainScreen> {
                 },
               ),
             _ => HomeScreen(
-                user: user, onMainAction: () => _select(1, user)),
+                user: user,
+                onMainAction: () =>
+                    user == null ? _login() : _select(1, user)),
           },
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: index,

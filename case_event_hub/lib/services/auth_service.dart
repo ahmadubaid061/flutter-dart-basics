@@ -11,6 +11,7 @@ class AuthService {
     required String password,
     required String rollNo,
     required String department,
+    required String phone,
   }) async {
     final result = await _auth.createUserWithEmailAndPassword(
         email: email, password: password);
@@ -20,6 +21,7 @@ class AuthService {
         'email': email,
         'rollNo': rollNo,
         'department': department,
+        'phone': phone,
         'role': 'user',
         'createdAt': FieldValue.serverTimestamp(),
       });

@@ -1,45 +1,40 @@
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+
+import 'cloudinary_service.dart';
 
 class MediaService {
-  Future<void> upload(String eventId, {bool isVideo = false}) async {
-    if (kIsWeb) throw UnsupportedError('Upload works on Android only');
+  static const _maxBytes = 50 * 1024 * 1024; // 50 MB per file
 
-    // 1. Pick
+  CollectionReference<Map<String, dynamic>> get _media =>
+      FirebaseFirestore.instance.collection('media');
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> forEvent(String eventId) =>
+      _media.where('eventId', isEqualTo: eventId).snapshots();
+
+  /// Returns false if nothing was picked.
+  Future<bool> upload(String eventId, {bool isVideo = false}) async {
     final picker = ImagePicker();
     final picked = isVideo
         ? await picker.pickVideo(source: ImageSource.gallery)
         : await picker.pickImage(
-            source: ImageSource.gallery, imageQuality: 70);
-    if (picked == null) return;
+            source: ImageSource.gallery, maxWidth: 1600, imageQuality: 75);
+    if (picked == null) return false;
 
-    // 2. Copy into the app folder
-    final dir = await getApplicationDocumentsDirectory();
-    final path = 'events/$eventId/'
-        '${DateTime.now().millisecondsSinceEpoch}${p.extension(picked.path)}';
-    final target = File(p.join(dir.path, path));
-    await target.parent.create(recursive: true);
-    await File(picked.path).copy(target.path);
+    if (await picked.length() > _maxBytes) {
+      throw Exception('Choose a file smaller than 50 MB');
+    }
 
-    // 3. Record it in Firestore
-    await FirebaseFirestore.instance.collection('media').add({
+    final url = await CloudinaryService().upload(picked);
+    await _media.add({
       'eventId': eventId,
       'type': isVideo ? 'video' : 'photo',
-      'localPath': path,
+      'url': url,
       'uploadedAt': FieldValue.serverTimestamp(),
     });
+    return true;
   }
 
-  /// Returns null if the file isn't on this device.
-  Future<File?> find(String path) async {
-    if (kIsWeb) return null;
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, path));
-    return await file.exists() ? file : null;
-  }
+  /// Removes it from the app. The file itself stays in Cloudinary.
+  Future<void> remove(String mediaId) => _media.doc(mediaId).delete();
 }

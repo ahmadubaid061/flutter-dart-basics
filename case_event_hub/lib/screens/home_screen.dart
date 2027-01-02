@@ -1,7 +1,16 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../services/event_service.dart';
 import '../theme/app_theme.dart';
+import 'auth_screen.dart';
+import 'create_event_screen.dart';
+import 'event_details_screen.dart';
+
+// Country code then number, digits only. Example: 923001234567
+const _whatsAppNumber = '923428994095';
 
 class HomeScreen extends StatelessWidget {
   final User? user;
@@ -18,6 +27,27 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _banner(context),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _createEvent(context),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Create Event'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _contact(context),
+                  icon: const Icon(Icons.chat),
+                  label: const Text('Contact'),
+                ),
+              ),
+            ],
+          ),
+          _featured(),
           const SizedBox(height: 20),
           const Text(
             'Why CASE EventHub?',
@@ -85,7 +115,7 @@ Widget _banner(BuildContext context) {
           const SizedBox(height: 8),
           Text(
             user == null
-                ? 'Login to view event details and register.'
+                ? 'Browse events freely. Log in to register.'
                 : 'Welcome back! See what is coming up.',
             style: const TextStyle(color: AppColors.mint),
           ),
@@ -99,6 +129,113 @@ Widget _banner(BuildContext context) {
             child: Text(user == null ? 'Login / Sign Up' : 'Browse Events'),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _contact(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    void show(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+
+    if (!RegExp(r'^[1-9][0-9]{7,14}$').hasMatch(_whatsAppNumber)) {
+      show('WhatsApp number is not set correctly: $_whatsAppNumber');
+      return;
+    }
+    try {
+      final opened = await launchUrl(
+          Uri.parse('https://wa.me/$_whatsAppNumber'),
+          mode: LaunchMode.externalApplication);
+      if (!opened) show('Could not open WhatsApp');
+    } catch (e) {
+      show('Could not open WhatsApp: $e');
+    }
+  }
+
+  Future<void> _createEvent(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (user == null) {
+      navigator.push(MaterialPageRoute(builder: (_) => const AuthScreen()));
+      return;
+    }
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user!.uid)
+        .get();
+    final role = doc.data()?['role'];
+    if (role == 'host' || role == 'admin') {
+      navigator.push(
+          MaterialPageRoute(builder: (_) => const CreateEventScreen()));
+    } else {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Request host access from your Profile first')));
+    }
+  }
+
+  // Hidden when there are no featured events
+  Widget _featured() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: EventService().all(),
+      builder: (context, snapshot) {
+        final events = (snapshot.data?.docs ?? [])
+            .where((d) =>
+                d.data()['status'] == 'active' &&
+                d.data()['isFeatured'] == true)
+            .toList();
+        if (events.isEmpty) return const SizedBox();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            const Text(
+              'Featured events',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkGreen,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final doc in events) _featuredCard(context, doc),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _featuredCard(BuildContext context,
+      QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final event = doc.data();
+    final url = event['bannerUrl'] as String?;
+    final date = (event['date'] as Timestamp).toDate();
+    const fallback =
+        Icon(Icons.celebration, size: 40, color: AppColors.orange);
+
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: SizedBox(
+          width: 56,
+          height: 56,
+          child: url == null
+              ? fallback
+              : Image.network(url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => fallback),
+        ),
+        title: Text(event['title']),
+        subtitle: Text(
+            '${event['venue']}\n${date.toString().substring(0, 16)}'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                EventDetailsScreen(eventId: doc.id, event: event),
+          ),
+        ),
       ),
     );
   }

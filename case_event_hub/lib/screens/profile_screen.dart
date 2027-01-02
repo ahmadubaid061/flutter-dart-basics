@@ -49,6 +49,77 @@ class ProfileScreen extends StatelessWidget {
     messenger.showSnackBar(SnackBar(content: Text(text)));
   }
 
+  Future<void> _editProfile(
+      BuildContext context, Map<String, dynamic> data) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final formKey = GlobalKey<FormState>();
+    final values = <String, String>{
+      'name': data['name'] ?? '',
+      'rollNo': data['rollNo'] ?? '',
+      'department': data['department'] ?? '',
+      'phone': data['phone'] ?? '',
+    };
+
+    Widget field(String key, String label) => TextFormField(
+          initialValue: values[key],
+          decoration: InputDecoration(labelText: label),
+          onChanged: (v) => values[key] = v,
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? '$label is required' : null,
+        );
+
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                field('name', 'Name'),
+                field('rollNo', 'Roll No'),
+                field('department', 'Department'),
+                field('phone', 'Phone (WhatsApp)'),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
+              },
+              child: const Text('Save')),
+        ],
+      ),
+    );
+    if (save != true) return;
+
+    final details = values.map((key, v) => MapEntry(key, v.trim()));
+    String text = 'Profile updated';
+    try {
+      final db = FirebaseFirestore.instance;
+      // Order matters: the rules check profiles against the saved user
+      await db.collection('users').doc(user.uid).update(details);
+      // The public copy shown in participant lists
+      // (the phone number is left out, because profiles are public)
+      await db
+          .collection('profiles')
+          .doc(user.uid)
+          .set({...details}..remove('phone'));
+    } on FirebaseException catch (e) {
+      text = e.message ?? e.code;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
   Widget _hostSection() {
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: HostRequestService().mine(user.uid),
@@ -97,11 +168,20 @@ class ProfileScreen extends StatelessWidget {
                 data?['name'] ?? '',
                 data?['rollNo'] ?? '',
                 data?['department'] ?? '',
+                data?['phone'] ?? '',
                 user.email ?? '',
                 'Role: ${role ?? ''}',
               ])
                 Text('$line', textAlign: TextAlign.center),
               const SizedBox(height: 24),
+              if (data != null) ...[
+                OutlinedButton.icon(
+                  onPressed: () => _editProfile(context, data),
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Edit Profile'),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (role == 'user') _hostSection(),
               if (role == 'admin')
                 OutlinedButton.icon(

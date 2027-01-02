@@ -8,6 +8,12 @@ class RegistrationService {
       _db.collection('registrations');
   String get _uid => FirebaseAuth.instance.currentUser!.uid;
 
+  DocumentReference<Map<String, dynamic>> _contact(String regId) =>
+      _regs.doc(regId).collection('private').doc('contact');
+
+  Future<String?> phone(String regId) async =>
+      (await _contact(regId).get()).data()?['phone'];
+
   Stream<DocumentSnapshot<Map<String, dynamic>>> mine(String eventId) =>
       _regs.doc('${eventId}_$_uid').snapshots();
 
@@ -17,17 +23,25 @@ class RegistrationService {
 
     // Copy only the details others may see (no email)
     final user = (await _db.collection('users').doc(_uid).get()).data()!;
+    final phone = user['phone'] as String?;
+    if (phone == null || phone.isEmpty) {
+      return 'Add your phone number in Profile first';
+    }
     await _db.collection('profiles').doc(_uid).set({
       'name': user['name'],
       'rollNo': user['rollNo'],
       'department': user['department'],
     });
-    await ref.set({
+    final batch = _db.batch();
+    batch.set(ref, {
       'eventId': eventId,
       'userId': _uid,
       'status': 'pending',
       'registeredAt': FieldValue.serverTimestamp(),
     });
+    // Private: only the host, admins and you can read this
+    batch.set(_contact(ref.id), {'phone': phone});
+    await batch.commit();
     return 'Applied. Pay the host to get approved.';
   }
 
@@ -58,5 +72,8 @@ class RegistrationService {
   Future<void> setPending(String regId) =>
       _regs.doc(regId).update({'status': 'pending', 'approvedAt': null});
 
-  Future<void> remove(String regId) => _regs.doc(regId).delete();
+  Future<void> remove(String regId) => (_db.batch()
+        ..delete(_contact(regId))
+        ..delete(_regs.doc(regId)))
+      .commit();
 }
