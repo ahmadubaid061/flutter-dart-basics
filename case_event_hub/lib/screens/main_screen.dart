@@ -1,10 +1,11 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import 'auth_screen.dart';
+import 'events_screen.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -17,7 +18,6 @@ class _MainScreenState extends State<MainScreen> {
   int _index = 0;
 
   void _select(int index, User? user) {
-    // Events and Profile need an account
     if (index != 0 && user == null) {
       Navigator.push(context,
           MaterialPageRoute(builder: (_) => const AuthScreen()));
@@ -36,8 +36,14 @@ class _MainScreenState extends State<MainScreen> {
 
         return Scaffold(
           body: switch (index) {
-            1 => _events(),
-            2 => _profile(user!),
+            1 => EventsScreen(user: user!),
+            2 => ProfileScreen(
+                user: user!,
+                onLogout: () {
+                  setState(() => _index = 0);
+                  AuthService().logout();
+                },
+              ),
             _ => HomeScreen(
                 user: user, onMainAction: () => _select(1, user)),
           },
@@ -55,49 +61,6 @@ class _MainScreenState extends State<MainScreen> {
           ),
         );
       },
-    );
-  }
-
-  // Temporary: real events come next
-  Widget _events() {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Events')),
-      body: const Center(child: Text('Events are coming next')),
-    );
-  }
-
-  Widget _profile(User user) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Profile')),
-      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .snapshots(),
-        builder: (context, snapshot) {
-          final data = snapshot.data?.data();
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              const CircleAvatar(
-                  radius: 45, child: Icon(Icons.person, size: 45)),
-              const SizedBox(height: 16),
-              Text(data?['name'] ?? '', textAlign: TextAlign.center),
-              Text(data?['rollNo'] ?? '', textAlign: TextAlign.center),
-              Text(data?['department'] ?? '', textAlign: TextAlign.center),
-              Text(user.email ?? '', textAlign: TextAlign.center),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () {
-                  setState(() => _index = 0);
-                  AuthService().logout();
-                },
-                child: const Text('Logout'),
-              ),
-            ],
-          );
-        },
-      ),
     );
   }
 }
